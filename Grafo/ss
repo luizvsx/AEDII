@@ -1,0 +1,104 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX_VERTICES 20
+
+struct Aresta {
+    int destino;
+    int peso;
+    struct Aresta *prox;
+};
+
+struct Vertice {
+    int valor;
+    struct Aresta *arestas;
+};
+
+struct Grafo {
+    struct Vertice vertices[MAX_VERTICES];
+    int numVertices;
+};
+
+void inicializarGrafo(struct Grafo *grafo) {
+    grafo->numVertices = 0;
+    for (int i = 0; i < MAX_VERTICES; i++) {
+        grafo->vertices[i].valor = 0;
+        grafo->vertices[i].arestas = NULL;
+    }
+}
+
+void adicionarVertice(struct Grafo *grafo, int valor) {
+    if (grafo->numVertices < MAX_VERTICES) {
+        grafo->vertices[grafo->numVertices].valor = valor;
+        grafo->numVertices++;
+    } else {
+        printf("Limite máximo de vértices (20) atingido.\n");
+    }
+}
+
+void adicionarAresta(struct Grafo *grafo, int origem, int destino, int peso) {
+    if (origem < grafo->numVertices && destino < grafo->numVertices) {
+        struct Aresta *novaAresta = (struct Aresta *)malloc(sizeof(struct Aresta));
+        novaAresta->destino = destino;
+        novaAresta->peso = peso;
+        novaAresta->prox = grafo->vertices[origem].arestas;
+        grafo->vertices[origem].arestas = novaAresta;
+    } else {
+        printf("Vértices inválidos.\n");
+    }
+}
+
+void mostrarDados(struct Grafo *grafo) {
+    for (int i = 0; i < grafo->numVertices; i++) {
+        printf("Vértice %d:\n", grafo->vertices[i].valor);
+        struct Aresta *aresta = grafo->vertices[i].arestas;
+        while (aresta != NULL) {
+            printf("  -> Ligação para Vértice %d com peso %d\n", grafo->vertices[aresta->destino].valor, aresta->peso);
+            aresta = aresta->prox;
+        }
+    }
+}
+
+int main() {
+    struct Grafo grafo;
+    inicializarGrafo(&grafo);
+
+    int escolha, vertice, origem, destino, peso;
+
+    while (1) {
+        printf("\nMenu:\n");
+        printf("1. Adicionar Vértice\n");
+        printf("2. Adicionar Aresta\n");
+        printf("3. Mostrar Dados\n");
+        printf("4. Sair\n");
+        printf("Escolha uma opção: ");
+        scanf("%d", &escolha);
+
+        switch (escolha) {
+            case 1:
+                printf("Digite o valor do vértice: ");
+                scanf("%d", &vertice);
+                adicionarVertice(&grafo, vertice);
+                break;
+            case 2:
+                printf("Digite o vértice de origem: ");
+                scanf("%d", &origem);
+                printf("Digite o vértice de destino: ");
+                scanf("%d", &destino);
+                printf("Digite o peso da aresta: ");
+                scanf("%d", &peso);
+                adicionarAresta(&grafo, origem, destino, peso);
+                break;
+            case 3:
+                mostrarDados(&grafo);
+                break;
+            case 4:
+                return 0;
+            default:
+                printf("Opção inválida. Tente novamente.\n");
+                break;
+        }
+    }
+
+    return 0;
+}
