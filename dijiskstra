@@ -1,0 +1,196 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
+#define MAX_VERTICES 20
+
+struct Aresta {
+    int destino;
+    int peso;
+    struct Aresta *prox;
+};
+
+struct Vertice {
+    int valor;
+    struct Aresta *arestas;
+};
+
+struct Grafo {
+    struct Vertice vertices[MAX_VERTICES];
+    int numVertices;
+};
+
+void inicializarGrafo(struct Grafo *grafo) {
+    grafo->numVertices = 0;
+    for (int i = 0; i < MAX_VERTICES; i++) {
+        grafo->vertices[i].valor = 0;
+        grafo->vertices[i].arestas = NULL;
+    }
+}
+
+void adicionarVertice(struct Grafo *grafo, int valor) {
+    if (grafo->numVertices < MAX_VERTICES) {
+        grafo->vertices[grafo->numVertices].valor = valor;
+        grafo->numVertices++;
+    } else {
+        printf("Limite máximo de vértices (20) atingido.\n");
+    }
+}
+
+void adicionarAresta(struct Grafo *grafo, int origem, int destino, int peso) {
+    if (origem < grafo->numVertices && destino < grafo->numVertices) {
+        struct Aresta *novaAresta = (struct Aresta *)malloc(sizeof(struct Aresta));
+        novaAresta->destino = destino;
+        novaAresta->peso = peso;
+        novaAresta->prox = grafo->vertices[origem].arestas;
+        grafo->vertices[origem].arestas = novaAresta;
+    } else {
+        printf("Vertices invalidos.\n");
+    }
+}
+
+void mostrarDados(struct Grafo *grafo) {
+    for (int i = 0; i < grafo->numVertices; i++) {
+        printf("O vertice %d:\n", grafo->vertices[i].valor);
+        struct Aresta *aresta = grafo->vertices[i].arestas;
+        while (aresta != NULL) {
+            printf("  Se liga com vertice %d com peso %d\n", grafo->vertices[aresta->destino].valor, aresta->peso);
+            aresta = aresta->prox;
+        }
+    }
+}
+void dijkstra(struct Grafo *grafo, int origem, int destino) {
+    int distancias[MAX_VERTICES];
+    int visitados[MAX_VERTICES];
+
+    for (int i = 0; i < MAX_VERTICES; i++) {
+        distancias[i] = INT_MAX;
+        visitados[i] = 0;
+    }
+
+    distancias[origem] = 0;
+
+    for (int count = 0; count < grafo->numVertices - 1; count++) {
+        int u = -1;
+        for (int v = 0; v < grafo->numVertices; v++) {
+            if (!visitados[v] && (u == -1 || distancias[v] < distancias[u])) {
+                u = v;
+            }
+        }
+
+        visitados[u] = 1;
+
+        struct Aresta *aresta = grafo->vertices[u].arestas;
+        while (aresta != NULL) {
+            int v = aresta->destino;
+            int peso = aresta->peso;
+
+            if (!visitados[v] && distancias[u] != INT_MAX && distancias[u] + peso < distancias[v]) {
+                distancias[v] = distancias[u] + peso;
+            }
+
+            aresta = aresta->prox;
+        }
+    }
+
+    printf("\nDistancias minimas a partir do vertice %d ", grafo->vertices[origem].valor);
+    
+    for (int i = 0; i < grafo->numVertices; i++) {
+        if(grafo->vertices[i].valor == destino){
+            printf(" ate o vertice %d e : %d", destino, distancias[i]);
+        }
+    }
+}
+
+int main() {
+    struct Grafo grafo;
+    inicializarGrafo(&grafo);
+    adicionarVertice(&grafo, 0);
+    adicionarVertice(&grafo, 1);
+    adicionarVertice(&grafo, 2);
+    adicionarVertice(&grafo, 3);
+    adicionarVertice(&grafo, 4);
+    adicionarVertice(&grafo, 5);
+    adicionarVertice(&grafo, 6);
+    adicionarVertice(&grafo, 7);
+    
+    adicionarAresta(&grafo, 0, 1, 10);
+    adicionarAresta(&grafo, 1, 2, 20);
+    adicionarAresta(&grafo, 2, 4, 30);
+    adicionarAresta(&grafo, 2, 3, 10);
+    adicionarAresta(&grafo, 4, 5, 40);
+    adicionarAresta(&grafo, 3, 5, 50);
+    adicionarAresta(&grafo, 2, 6, 50);
+    adicionarAresta(&grafo, 5, 7, 70); 
+    adicionarAresta(&grafo, 6, 7, 10); 
+    adicionarAresta(&grafo, 0, 2, 10);
+    adicionarAresta(&grafo, 1, 3, 20);
+    adicionarAresta(&grafo, 2, 6, 30);
+    adicionarAresta(&grafo, 1, 3, 10);
+    adicionarAresta(&grafo, 3, 5, 40);
+    adicionarAresta(&grafo, 4, 5, 50);
+    adicionarAresta(&grafo, 2, 6, 50);
+    adicionarAresta(&grafo, 5, 6, 50); 
+    adicionarAresta(&grafo, 6, 7, 10); 
+    mostrarDados(&grafo);
+
+    int origem;
+    int destino;
+    int valor;
+    while(valor > 0){
+        printf("\nDigite o vertice origem: ");
+        scanf("%d", &origem);
+        printf("\nDigite o vertice destino que deseja descobrir o caminho minimo: ");
+        scanf("%d", &destino);
+
+        dijkstra(&grafo, origem, destino);
+
+        printf("\n\ndeseja calcular mais? 1 - Sim   0 - Nao \n");
+        scanf("%d", &valor);
+        system("cls");
+    }
+/*
+    int escolha, vertice, origem, destino, peso;
+
+    while (1) {
+        printf("\nMenu:\n");
+        printf("1. Adicionar Vértice\n");
+        printf("2. Adicionar Aresta\n");
+        printf("3. Mostrar Dados\n");
+        printf("4. Dijkstra\n")
+        printf("5. Sair\n");
+        printf("Escolha uma opção: ");
+        scanf("%d", &escolha);
+
+        switch (escolha) {
+            case 1:
+                printf("Digite o valor do vértice: ");
+                scanf("%d", &vertice);
+                adicionarVertice(&grafo, vertice);
+                break;
+            case 2:
+                printf("Digite o vértice de origem: ");
+                scanf("%d", &origem);
+                printf("Digite o vértice de destino: ");
+                scanf("%d", &destino);
+                printf("Digite o peso da aresta: ");
+                scanf("%d", &peso);
+                adicionarAresta(&grafo, origem, destino, peso);
+                break;
+            case 3:
+                mostrarDados(&grafo);
+                break;
+            case 4:
+                printf("Digite o vértice de origem: ");
+                scanf("%d", &origem);
+                dijkstra(&grafo, origem);
+                break;
+            case 5:
+                return 0;
+            default:
+                printf("Opção inválida. Tente novamente.\n");
+                break;
+        }
+    }
+*/
+    return 0;
+}
