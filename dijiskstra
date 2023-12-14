@@ -63,7 +63,7 @@ void dijkstra(struct Grafo *grafo, int origem, int destino) {
     int visitados[MAX_VERTICES];
 
     for (int i = 0; i < MAX_VERTICES; i++) {
-        distancias[i] = INT_MAX;
+        distancias[i] = 1000;
         visitados[i] = 0;
     }
 
@@ -84,7 +84,7 @@ void dijkstra(struct Grafo *grafo, int origem, int destino) {
             int v = aresta->destino;
             int peso = aresta->peso;
 
-            if (!visitados[v] && distancias[u] != INT_MAX && distancias[u] + peso < distancias[v]) {
+            if (!visitados[v] && distancias[u] != 1000 && distancias[u] + peso < distancias[v]) {
                 distancias[v] = distancias[u] + peso;
             }
 
@@ -93,13 +93,10 @@ void dijkstra(struct Grafo *grafo, int origem, int destino) {
     }
 
     printf("\nDistancias minimas a partir do vertice %d ", grafo->vertices[origem].valor);
-    
-    for (int i = 0; i < grafo->numVertices; i++) {
-        if(grafo->vertices[i].valor == destino){
-            printf(" ate o vertice %d e : %d", destino, distancias[i]);
-        }
-    }
+    printf(" ate o vertice %d e : %d", destino, distancias[destino]);
 }
+    
+
 
 int main() {
     struct Grafo grafo;
@@ -129,7 +126,7 @@ int main() {
     adicionarAresta(&grafo, 3, 5, 40);
     adicionarAresta(&grafo, 4, 5, 50);
     adicionarAresta(&grafo, 2, 6, 50);
-    adicionarAresta(&grafo, 5, 6, 50); 
+    adicionarAresta(&grafo, 6, 5, 5); 
     adicionarAresta(&grafo, 6, 7, 10); 
     mostrarDados(&grafo);
 
@@ -192,5 +189,6 @@ int main() {
         }
     }
 */
-    return 0;
+return 0;
+
 }
